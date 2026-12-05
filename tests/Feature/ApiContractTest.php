@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Http\Middleware\NormalizePath;
 use App\Models\Booking;
 use App\Models\Room;
+use App\Models\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -125,6 +126,18 @@ class ApiContractTest extends TestCase
             ]);
     }
 
+    public function test_error_envelope_always_contains_details(): void
+    {
+        $this->getJson('/api/v1/properties')
+            ->assertStatus(401)
+            ->assertJsonPath('error.details', []);
+
+        $this->withHeaders($this->adminHeaders())
+            ->getJson('/api/v1/properties/99999')
+            ->assertStatus(404)
+            ->assertJsonPath('error.details', []);
+    }
+
     public function test_missing_resource_returns_404_envelope(): void
     {
         $this->withHeaders($this->adminHeaders())
@@ -197,6 +210,30 @@ class ApiContractTest extends TestCase
             ->patchJson("/api/v1/bookings/{$booking->id}/status", ['status' => 'checkedout'])
             ->assertStatus(409)
             ->assertJsonPath('error.code', 'CONFLICT');
+    }
+
+    public function test_tenant_can_be_created_without_optional_date_fields(): void
+    {
+        $occupiedRoomIds = Tenant::where('status', 'active')->pluck('room_id');
+        $room = Room::whereNotIn('id', $occupiedRoomIds)->firstOrFail();
+
+        $response = $this->withHeaders($this->adminHeaders())
+            ->postJson('/api/v1/tenants', [
+                'name' => 'Penyewa Minimal',
+                'roomId' => (string) $room->id,
+                'startDate' => '2027-01-01',
+            ]);
+
+        $response->assertCreated()
+            ->assertJsonPath('data.name', 'Penyewa Minimal')
+            ->assertJsonPath('data.birthDate', null)
+            ->assertJsonPath('data.endDate', null);
+
+        $this->assertDatabaseHas('tenants', [
+            'id' => $response->json('data.id'),
+            'birth_date' => null,
+            'end_date' => null,
+        ]);
     }
 
     public function test_tenant_token_cannot_access_admin_endpoints(): void

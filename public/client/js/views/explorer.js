@@ -239,8 +239,6 @@ export default {
 
     methodSelect.addEventListener('change', syncBodyVisibility);
 
-    sendButton.addEventListener('click', send);
-
     pathInput.addEventListener('keydown', (event) => {
       if (event.key === 'Enter') {
         event.preventDefault();

@@ -283,8 +283,14 @@ export default {
     });
 
     view.addEventListener('click', (event) => {
-      const button = event.target.closest('[data-action="refresh"]');
-      if (button) load();
+      const button = event.target.closest('[data-action]');
+      if (!button || button.closest('[data-slot]')) return;
+
+      if (button.dataset.action === 'refresh') {
+        load();
+      } else if (button.dataset.action === 'create') {
+        openForm(ctx, 'properties', null, reloadList);
+      }
     });
 
     load();

@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Room;
+use App\Models\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -44,6 +46,29 @@ class WebAccessTest extends TestCase
         ] as $path) {
             $this->get($path)->assertOk();
         }
+    }
+
+    public function test_admin_can_create_tenant_without_optional_dates(): void
+    {
+        $this->post('/login', [
+            'email' => 'admin@kostantinopel.id',
+            'password' => 'admin123',
+        ]);
+
+        $occupiedRoomIds = Tenant::where('status', 'active')->pluck('room_id');
+        $room = Room::whereNotIn('id', $occupiedRoomIds)->firstOrFail();
+
+        $this->post('/tenants', [
+            'name' => 'Penyewa Form Minimal',
+            'room_id' => $room->id,
+            'start_date' => '2027-01-01',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('tenants', [
+            'name' => 'Penyewa Form Minimal',
+            'birth_date' => null,
+            'end_date' => null,
+        ]);
     }
 
     public function test_tenant_can_login_and_open_portal_pages(): void

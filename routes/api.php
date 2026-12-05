@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\PropertyController;
 use App\Http\Controllers\Api\RequestController;
 use App\Http\Controllers\Api\RoomController;
 use App\Http\Controllers\Api\SystemController;
+use App\Http\Controllers\Api\TaskController;
 use App\Http\Controllers\Api\TenantController;
 use Illuminate\Support\Facades\Route;
 
@@ -91,6 +92,12 @@ Route::prefix('v1')->group(function () {
             Route::patch('/announcements/{announcement}', [AnnouncementController::class, 'update']);
             Route::delete('/announcements/{announcement}', [AnnouncementController::class, 'destroy']);
             Route::patch('/announcements/{announcement}/pin', [AnnouncementController::class, 'pin']);
+
+            Route::get('/tasks', [TaskController::class, 'index']);
+            Route::post('/tasks', [TaskController::class, 'store']);
+            Route::get('/tasks/{task}', [TaskController::class, 'show']);
+            Route::patch('/tasks/{task}', [TaskController::class, 'update']);
+            Route::delete('/tasks/{task}', [TaskController::class, 'destroy']);
 
             Route::get('/analytics/occupancy', [AnalyticsController::class, 'occupancy']);
             Route::get('/analytics/occupancy/by-property', [AnalyticsController::class, 'occupancyByProperty']);

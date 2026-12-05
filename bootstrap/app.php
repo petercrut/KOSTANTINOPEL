@@ -40,23 +40,15 @@ return Application::configure(basePath: dirname(__DIR__))
         $isApi = fn (Request $request): bool => $request->is('api/*') || $request->expectsJson();
 
         $errorPayload = function (string $code, string $message, array $details = []): array {
-            $error = ['code' => $code, 'message' => $message];
-
-            if ($details !== []) {
-                $error['details'] = $details;
-            }
-
-            return ['error' => $error];
+            return ['error' => ['code' => $code, 'message' => $message, 'details' => $details]];
         };
 
-        $exceptions->render(function (BusinessRuleException $exception, Request $request) use ($isApi) {
+        $exceptions->render(function (BusinessRuleException $exception, Request $request) use ($isApi, $errorPayload) {
             if ($isApi($request)) {
-                return response()->json([
-                    'error' => [
-                        'code' => $exception->errorCode,
-                        'message' => $exception->getMessage(),
-                    ],
-                ], $exception->status);
+                return response()->json(
+                    $errorPayload($exception->errorCode, $exception->getMessage()),
+                    $exception->status
+                );
             }
 
             return back()->withInput()->with('error', $exception->getMessage());

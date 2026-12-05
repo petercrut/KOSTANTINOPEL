@@ -46,7 +46,7 @@ class TenantService
                 'id_number' => $data['id_number'] ?? '',
                 'email' => $data['email'] ?? '',
                 'address' => $data['address'] ?? '',
-                'birth_date' => $data['birth_date'] ?: null,
+                'birth_date' => ($data['birth_date'] ?? null) ?: null,
                 'gender' => $data['gender'] ?? '',
                 'occupation' => $data['occupation'] ?? '',
                 'emergency_name' => $data['emergency_name'] ?? '',
@@ -54,7 +54,7 @@ class TenantService
                 'property_id' => $room->property_id,
                 'room_id' => $room->id,
                 'start_date' => $data['start_date'],
-                'end_date' => $data['end_date'] ?: null,
+                'end_date' => ($data['end_date'] ?? null) ?: null,
                 'status' => 'active',
                 'note' => $data['note'] ?? '',
             ]);

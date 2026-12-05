@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Kostantinopel — API Task Tester</title>
+  <meta name="description" content="Halaman web sederhana untuk mencoba request GET, POST, dan DELETE ke REST API Kostantinopel.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234f46e5'/%3E%3Cpath d='M8 15.5 16 8.5l8 7M10.8 14v9.5h10.4V14' stroke='white' stroke-width='2.1' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('kostantinopel.client.theme');
+        if (t !== 'dark' && t !== 'light') {
+          t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+        document.documentElement.style.colorScheme = t;
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg: #f5f6fa; --panel: #ffffff; --text: #1f2937; --muted: #6b7280;
+      --border: #e5e7eb; --accent: #4f46e5; --accent-soft: #eef2ff;
+      --ok: #059669; --err: #dc2626; --warn: #d97706; --shadow: 0 8px 26px rgba(17,24,39,.06);
+    }
+    [data-theme="dark"] {
+      --bg: #0f1117; --panel: #171a23; --text: #e5e7eb; --muted: #9ca3af;
+      --border: #2b303d; --accent: #818cf8; --accent-soft: #211d4d;
+      --ok: #34d399; --err: #f87171; --warn: #fbbf24; --shadow: none;
+    }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 14px; line-height: 1.5;
+    }
+    code, pre { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .topbar {
+      display: flex; align-items: center; gap: 12px; padding: 14px 24px;
+      background: var(--panel); border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+    .brand svg { width: 28px; height: 28px; color: var(--accent); }
+    .topbar .spacer { flex: 1; }
+    .topbar nav { display: flex; align-items: center; gap: 16px; font-size: 13px; }
+    .icon-btn {
+      border: 1px solid var(--border); background: var(--panel); color: var(--text);
+      border-radius: 8px; padding: 7px 10px; cursor: pointer; font-size: 13px;
+    }
+    .icon-btn:hover { border-color: var(--accent); }
+
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 28px 20px 48px; }
+    .intro h1 { margin: 0 0 6px; font-size: 24px; letter-spacing: -.01em; }
+    .intro p { margin: 0 0 24px; color: var(--muted); }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px; box-shadow: var(--shadow); margin-bottom: 18px;
+    }
+    .card h2 { margin: 0 0 4px; font-size: 16px; }
+    .card .sub { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); }
+    input {
+      width: 100%; margin-top: 6px; padding: 9px 11px; border: 1px solid var(--border);
+      border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 13px;
+    }
+    input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+    .row { display: flex; align-items: center; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+
+    button.action {
+      border: 1px solid var(--border); background: var(--panel); color: var(--text);
+      border-radius: 9px; padding: 10px 14px; cursor: pointer; font: inherit; font-size: 13px;
+      font-weight: 600; transition: border-color .15s, background .15s, transform .05s;
+    }
+    button.action:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+    button.action:active:not(:disabled) { transform: translateY(1px); }
+    button.action.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.action.primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--accent); }
+    button.action:disabled { opacity: .55; cursor: not-allowed; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .hint { margin: 14px 0 0; color: var(--muted); font-size: 12px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+      border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+      font-size: 12px; font-weight: 600;
+    }
+    .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .pill.off { background: var(--bg); color: var(--muted); }
+
+    .log { max-height: 460px; overflow: auto; margin-top: 8px; display: grid; gap: 10px; }
+    .empty { color: var(--muted); font-size: 13px; padding: 18px 0; text-align: center; }
+    .entry { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .entry-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--bg); flex-wrap: wrap; }
+    .method { font-weight: 800; font-size: 11px; letter-spacing: .03em; }
+    .m-get { color: #2563eb; } .m-post { color: #059669; } .m-delete { color: #dc2626; }
+    .path { font-family: ui-monospace, Consolas, monospace; font-size: 12px; flex: 1; min-width: 140px; }
+    .status { font-weight: 700; font-size: 12px; padding: 2px 8px; border-radius: 6px; }
+    .status.ok { color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+    .status.expected { color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); }
+    .status.err { color: var(--err); background: color-mix(in srgb, var(--err) 12%, transparent); }
+    .status.warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); }
+    .ms { color: var(--muted); font-size: 11px; }
+    .entry pre { margin: 0; padding: 12px; font-size: 12px; white-space: pre-wrap; word-break: break-word; max-height: 190px; overflow: auto; }
+    .req { padding: 0 12px 10px; color: var(--muted); font-size: 11px; }
+
+    #toast {
+      position: fixed; right: 20px; bottom: 20px; max-width: 360px; padding: 11px 15px;
+      border-radius: 10px; background: var(--panel); border: 1px solid var(--border);
+      box-shadow: 0 12px 32px rgba(0,0,0,.18); font-size: 13px; opacity: 0;
+      transform: translateY(8px); pointer-events: none; transition: opacity .2s, transform .2s; z-index: 10;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    #toast.err { border-color: var(--err); color: var(--err); }
+    #toast.ok { border-color: var(--ok); color: var(--ok); }
+
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: 1fr; }
+      .topbar nav a { display: none; }
+      .wrap { padding: 20px 14px 40px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M8 15.5 16 8.5l8 7M10.8 14v9.5h10.4V14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Kostantinopel · API Task Tester</span>
+    </div>
+    <div class="spacer"></div>
+    <nav>
+      <a href="/client">Web Client</a>
+      <a href="/docs">Docs</a>
+      <button class="icon-btn" id="themeToggle" type="button" title="Ganti tema">🌗 Tema</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <h1>Tester API GET · POST · DELETE</h1>
+      <p>Coba request ke server Kostantinopel langsung dari browser. Semua hasil request tampil di log di bawah.</p>
+    </section>
+
+    <section class="card">
+      <h2>1. Koneksi &amp; Login</h2>
+      <p class="sub">Login admin diperlukan untuk request ke resource API.</p>
+      <div class="grid">
+        <label>Base URL
+          <input id="baseUrl" type="text" spellcheck="false" autocomplete="off">
+        </label>
+        <label>Email
+          <input id="email" type="email" value="admin@kostantinopel.id" autocomplete="off">
+        </label>
+        <label>Password
+          <input id="password" type="password" value="admin123" autocomplete="off">
+        </label>
+      </div>
+      <div class="row">
+        <button class="action" type="button" data-action="login">Login</button>
+        <span class="pill off" id="authStatus">Belum login</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>2. Jalankan Request</h2>
+          <p class="sub">Jalankan satu per satu, atau tekan <strong>Jalankan semua</strong> untuk alur lengkap.</p>
+        </div>
+        <span class="pill off" id="idStatus">ID data uji: -</span>
+      </div>
+      <div class="actions">
+        <button class="action" type="button" data-action="health">GET /health</button>
+        <button class="action" type="button" data-action="create">POST /announcements</button>
+        <button class="action" type="button" data-action="detail">GET /announcements/{id}</button>
+        <button class="action" type="button" data-action="remove">DELETE /announcements/{id}</button>
+        <button class="action" type="button" data-action="verify">GET lagi (cek 404)</button>
+        <button class="action primary" type="button" data-action="all">Jalankan semua</button>
+      </div>
+      <p class="hint">Data uji dibuat dengan judul unik lalu dihapus kembali. Bila ada langkah gagal setelah POST, cleanup otomatis tetap dijalankan.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Log Response</h2>
+          <p class="sub">Method, path, status HTTP, durasi, dan body response.</p>
+        </div>
+        <button class="action" id="clearLog" type="button">Bersihkan log</button>
+      </div>
+      <div class="log" id="log"><div class="empty">Belum ada request.</div></div>
+    </section>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var $ = function (id) { return document.getElementById(id); };
+      var token = '';
+      var lastId = '';
+      var pendingId = '';
+      var busy = false;
+      var toastTimer = null;
+
+      $('baseUrl').value = location.protocol === 'file:'
+        ? 'http://127.0.0.1:8000/api/v1'
+        : location.origin + '/api/v1';
+
+      function baseUrl() {
+        return ($('baseUrl').value || '').trim().replace(/\/+$/, '');
+      }
+
+      function fmt(value) {
+        if (value === null || value === undefined) return '(no content)';
+        var text = JSON.stringify(value, null, 2);
+        return text.replace(/("(?:token|password)"\s*:\s*)"[^"]*"/g, '$1"***"');
+      }
+
+      function addLog(method, path, status, body, ms, requestBody) {
+        if ($('log').querySelector('.empty')) $('log').innerHTML = '';
+
+        var entry = document.createElement('article');
+        entry.className = 'entry';
+
+        var head = document.createElement('div');
+        head.className = 'entry-head';
+
+        var m = document.createElement('span');
+        m.className = 'method m-' + method.toLowerCase();
+        m.textContent = method;
+
+        var p = document.createElement('span');
+        p.className = 'path';
+        p.textContent = path;
+
+        var s = document.createElement('span');
+        var numeric = typeof status === 'number' && isFinite(status);
+        s.className = 'status ' + (!numeric ? 'err'
+          : (status >= 200 && status < 300 ? 'ok' : status === 404 ? 'expected' : status >= 500 ? 'err' : 'warn'));
+        s.textContent = numeric ? String(status) : 'ERR';
+
+        var d = document.createElement('span');
+        d.className = 'ms';
+        d.textContent = ms + ' ms';
+
+        head.appendChild(m); head.appendChild(p); head.appendChild(s); head.appendChild(d);
+
+        var pre = document.createElement('pre');
+        pre.textContent = fmt(body);
+        entry.appendChild(head);
+        entry.appendChild(pre);
+
+        if (requestBody && method !== 'GET') {
+          var req = document.createElement('div');
+          req.className = 'req';
+          req.textContent = 'Request: ' + fmt(requestBody);
+          entry.appendChild(req);
+        }
+
+        $('log').insertBefore(entry, $('log').firstChild);
+      }
+
+      async function request(method, path, body) {
+        var started = performance.now();
+        var headers = { 'Accept': 'application/json' };
+        if (body !== undefined) headers['Content-Type'] = 'application/json';
+        if (token) headers['Authorization'] = 'Bearer ' + token;
+
+        var status = NaN;
+        var data = null;
+        try {
+          var res = await fetch(baseUrl() + path, {
+            method: method,
+            headers: headers,
+            body: body === undefined ? undefined : JSON.stringify(body)
+          });
+          status = res.status;
+          var text = await res.text();
+          data = text ? JSON.parse(text) : null;
+        } catch (err) {
+          addLog(method, path, NaN, { message: String(err) }, Math.round(performance.now() - started), body);
+          throw err;
+        }
+
+        addLog(method, path, status, data, Math.round(performance.now() - started), body);
+        return { status: status, data: data };
+      }
+
+      function expect(actual, expected, label) {
+        if (actual !== expected) {
+          throw new Error(label + ': harapkan HTTP ' + expected + ', dapat ' + actual);
+        }
+      }
+
+      function setAuth(text, active) {
+        var el = $('authStatus');
+        el.textContent = text;
+        el.className = 'pill' + (active ? '' : ' off');
+      }
+
+      function setId(text) {
+        var el = $('idStatus');
+        el.textContent = 'ID data uji: ' + text;
+        el.className = 'pill' + (text && text !== '-' ? '' : ' off');
+      }
+
+      function requireId() {
+        if (!lastId) throw new Error('Belum ada data uji. Tekan POST /announcements dulu.');
+        return lastId;
+      }
+
+      function toast(message, type) {
+        var el = $('toast');
+        el.textContent = message;
+        el.className = 'show ' + (type || '');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.className = ''; }, 3000);
+      }
+
+      async function doLogin() {
+        var res = await request('POST', '/auth/login', {
+          email: $('email').value.trim(),
+          password: $('password').value
+        });
+        expect(res.status, 200, 'Login');
+        token = (res.data && res.data.token) || '';
+        if (!token) throw new Error('Response login tidak mengandung token.');
+        setAuth('Login: ' + ((res.data.user && res.data.user.email) || 'admin'), true);
+        return token;
+      }
+
+      async function ensureLogin() {
+        if (!token) await doLogin();
+      }
+
+      var actions = {
+        login: doLogin,
+
+        health: async function () {
+          await ensureLogin();
+          var res = await request('GET', '/health');
+          expect(res.status, 200, 'GET /health');
+        },
+
+        create: async function () {
+          await ensureLogin();
+          var res = await request('POST', '/announcements', {
+            title: 'Tugas API ' + new Date().toLocaleString('id-ID'),
+            body: 'Dibuat dari halaman web api-task untuk uji GET/POST/DELETE.',
+            author: 'ApiTaskWeb',
+            pinned: false
+          });
+          expect(res.status, 201, 'POST /announcements');
+          lastId = String((res.data && res.data.data && res.data.data.id) || '');
+          if (!lastId) throw new Error('Response POST tidak mengandung data.id.');
+          pendingId = lastId;
+          setId(lastId);
+        },
+
+        detail: async function () {
+          await ensureLogin();
+          var id = requireId();
+          var res = await request('GET', '/announcements/' + id);
+          expect(res.status, 200, 'GET detail');
+          if (!res.data || !res.data.data || String(res.data.data.id) !== id) {
+            throw new Error('GET detail mengembalikan id yang berbeda.');
+          }
+        },
+
+        remove: async function () {
+          await ensureLogin();
+          var id = requireId();
+          var res = await request('DELETE', '/announcements/' + id);
+          expect(res.status, 204, 'DELETE detail');
+          pendingId = '';
+        },
+
+        verify: async function () {
+          await ensureLogin();
+          var id = requireId();
+          var res = await request('GET', '/announcements/' + id);
+          expect(res.status, 404, 'GET setelah delete');
+        },
+
+        all: async function () {
+          await doLogin();
+          await actions.health();
+          await actions.create();
+          await actions.detail();
+          await actions.remove();
+          await actions.verify();
+        }
+      };
+
+      function setBusy(state) {
+        busy = state;
+        var buttons = document.querySelectorAll('button[data-action]');
+        for (var i = 0; i < buttons.length; i++) buttons[i].disabled = state;
+      }
+
+      document.addEventListener('click', async function (event) {
+        var btn = event.target.closest('button[data-action]');
+        if (!btn || busy) return;
+
+        var action = actions[btn.getAttribute('data-action')];
+        if (!action) return;
+
+        setBusy(true);
+        try {
+          if (action === actions.all) {
+            try {
+              await action();
+              toast('Alur lengkap berhasil.', 'ok');
+            } finally {
+              if (pendingId) {
+                try {
+                  await request('DELETE', '/announcements/' + pendingId);
+                } catch (err) {
+                  // cleanup terbaik; error utama sudah ditampilkan di log
+                }
+                pendingId = '';
+              }
+            }
+          } else {
+            await action();
+            toast(btn.textContent.trim() + ' berhasil.', 'ok');
+          }
+        } catch (err) {
+          toast(err.message || String(err), 'err');
+        } finally {
+          setBusy(false);
+        }
+      });
+
+      $('clearLog').addEventListener('click', function () {
+        $('log').innerHTML = '<div class="empty">Belum ada request.</div>';
+      });
+
+      $('themeToggle').addEventListener('click', function () {
+        var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        document.documentElement.style.colorScheme = next;
+        try { localStorage.setItem('kostantinopel.client.theme', next); } catch (e) {}
+      });
+
+      $('password').addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') document.querySelector('[data-action="login"]').click();
+      });
+    })();
+  </script>
+</body>
+</html>

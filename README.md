@@ -1,236 +1,183 @@
-# Kostantinopel
+# 🏠 Kostantinopel — Sistem Manajemen Co-Living
 
-Sistem manajemen co-living untuk kost, kontrakan, apartemen, dan hotel. Aplikasi ini dibangun ulang sebagai proyek **Laravel 12** lengkap: panel web (Blade) untuk admin dan penyewa, REST API di `/api/v1`, serta dokumentasi OpenAPI interaktif.
+Website + panel login + web aplikasi untuk mengelola **kost, kontrakan, apartemen, dan hotel** dalam satu platform.
 
-> Aplikasi statis versi lama (HTML/CSS/JS + localStorage) diarsipkan di folder [`legacy/`](legacy/) dan tidak dipakai lagi oleh aplikasi utama.
+Aplikasi ini **statis dan berjalan sepenuhnya di browser** (HTML/CSS/JavaScript murni) — tanpa perlu instalasi, build tool, atau server. Data tersimpan di `localStorage` browser.
 
----
-
-## Teknologi
-
-| Lapisan | Teknologi |
-| --- | --- |
-| Framework | Laravel 12 (PHP 8.4) |
-| Basis data | SQLite (default) |
-| Autentikasi web | Sesi Laravel |
-| Autentikasi API | Laravel Sanctum (Bearer token) |
-| Tampilan | Blade + CSS/JS Sneat theme (tanpa Vite/npm) |
-| Dokumentasi API | Swagger UI + `public/openapi/openapi.json` (OpenAPI 3.0.3) |
-| Pengujian | PHPUnit / `php artisan test` |
+> **Tema:** Terinspirasi dari [Sneat — Vuetify Vuejs Admin Template](https://demos.themeselection.com/sneat-vuetify-vuejs-admin-template/demo-1/dashboards/crm) (ThemeSelection) — font *Public Sans*, warna utama `#696CFF`, latar `#F5F5F9`, sidebar vertikal putih 260px yang bisa di-collapse, navbar sticky 64px, dan kartu putih radius 6px. Tersedia **mode terang & gelap** (palet gelap Sneat: latar `#232333`, kartu `#2B2C40`, teks `#E6E6F1`).
 
 ---
 
-## Menjalankan Aplikasi
+## 🚀 Cara Menjalankan
 
-Prasyarat: PHP 8.2+ dengan ekstensi `pdo_sqlite`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `fileinfo`, dan Composer.
+**Cara termudah:** klik dua kali file `start.bat`, atau buka `index.html` di browser (Chrome/Edge/Firefox terbaru).
 
-```bash
-# 1. Dependensi
-composer install
+Struktur halaman:
 
-# 2. Konfigurasi lingkungan
-copy .env.example .env          # Windows
-php artisan key:generate
+| File | Keterangan |
+|---|---|
+| `index.html` | Landing page (home) |
+| `login.html` | Panel login (admin & penyewa) |
+| `register.html` | Registrasi akun admin baru / aktivasi akun penyewa |
+| `app.html` | Web aplikasi (dashboard & manajemen) |
+| `docs.html` | Dokumentasi API (Swagger UI, statis) |
 
-# 3. Basis data + data demo
-#    (buat berkas SQLite lebih dulu bila belum ada)
-php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
-php artisan migrate:fresh --seed
-
-# 4. Jalankan server
-php artisan serve
-```
-
-Alternatif sekali jalan: `composer setup` (menyalin `.env`, membuat key, membuat SQLite, migrasi, dan seeding).
-
-Buka <http://127.0.0.1:8000>.
-
-Web client CRUD terpisah tersedia di <http://127.0.0.1:8000/client>.
-
-Jika memakai PHP/Composer portable yang disertakan di repo ini (Windows PowerShell):
-
-```powershell
-.\.tools\php\php.exe artisan migrate:fresh --seed
-.\.tools\php\php.exe artisan serve
-```
-
-### Akun Demo
+## 👤 Akun Demo
 
 | Peran | Email | Password |
-| --- | --- | --- |
+|---|---|---|
 | Admin / pemilik | `admin@kostantinopel.id` | `admin123` |
 | Penyewa | `siti@kostantinopel.id` | `siti123` |
 
-Data demo mencakup 2 properti, 12 kamar, 4 penyewa, 3 booking, 14 tagihan, 2 laporan, dan 3 pengumuman.
+Login sebagai **penyewa** akan membuka portal terbatas (Ringkasan, Kamar Saya, Pembayaran, Identitas, Laporan & Permintaan, Pengumuman, Akun). Login sebagai **admin** membuka panel manajemen lengkap.
 
----
+Data demo otomatis dibuat saat pertama kali aplikasi dibuka (2 properti, 12 kamar, 4 penyewa, booking, 15 tagihan, 3 pengumuman, dan 2 laporan). Basis data lama akan dimigrasikan otomatis tanpa kehilangan data.
 
-## Fitur
+## 🔐 Peran & Hak Akses
 
-### Panel Admin
+**Admin / Pemilik Properti**
 
-- **Dashboard** — ringkasan okupansi, pendapatan bulan ini, tagihan tertunda, aktivitas terbaru.
-- **Properti** — CRUD properti (kost, kontrakan, apartemen, hotel) beserta ringkasan kamar.
-- **Kamar** — CRUD kamar, fasilitas, harga harian/bulanan, status efektif (maintenance → terisi → tersedia).
-- **Penyewa** — CRUD penyewa, data identitas, akun portal, akhir masa sewa.
-- **Booking** — reservasi harian/mingguan/bulanan dengan cek ketersediaan dan kalkulasi tarif realtime.
-- **Tagihan** — pembuatan tagihan, ringkasan piutang, pencatatan pembayaran (Tunai, Transfer, QRIS, Kartu Debit).
-- **Laporan masuk** — kelola keluhan/permintaan perbaikan dari penyewa.
-- **Pengumuman** — publikasi dan sematkan pengumuman per properti.
-- **Analitik** — okupansi dan pendapatan per properti/bulan, ekspor CSV.
-- **Pengaturan** — informasi aplikasi, backup/restore JSON, reset data demo.
+- Mengelola properti, kamar/unit, penyewa, booking, dan tagihan.
+- Menanggapi laporan/permintaan penyewa dan mengubah statusnya.
+- Membuat, menyunting, menyematkan, dan menghapus pengumuman.
+- Membuat akun login penyewa, mereset password, atau menghapusnya.
+- Melihat analitik pendapatan, okupansi, cadangan data, dan reset demo.
 
-### Portal Penyewa
+**Penyewa**
 
-- Dashboard hunian, tagihan, dan laporan.
-- Daftar & pembayaran tagihan (konfirmasi mandiri).
-- Kirim laporan/kendala ke pengelola.
-- Lihat pengumuman properti.
-- Perbarui data diri, akun, dan password.
+- Melihat ringkasan portal, detail kamar, fasilitas, dan status sewanya.
+- Melihat tagihan pribadi dan mencatat pembayaran (metode & tanggal).
+- Melengkapi/memperbarui identitas diri dan kontak darurat.
+- Membuat laporan atau permintaan terkait kamar dan memantau tanggapan pengelola.
+- Membaca pengumuman dari pengelola (global & properti terkait).
+- Mengubah profil, email login, password, dan tema tampilan.
 
-### Lainnya
+Penyewa **tidak dapat** mengakses properti, kamar, penyewa lain, booking, tagihan penyewa lain, analitik, atau data cadangan. Router aplikasi memfilter menu dan mengalihkan akses ke halaman yang diizinkan.
 
-- Tema terang/gelap dengan preferensi tersimpan di `localStorage`.
-- Halaman landing dinamis dan halaman dokumentasi API.
-- Halaman error 403/404/419/429/500/503 bergaya aplikasi.
+## ✨ Fitur
 
----
+- **Dashboard admin** — statistik properti, okupansi kamar, pendapatan bulan ini, tagihan tertunda, grafik pendapatan 6 bulan, aktivitas terbaru.
+- **Portal penyewa** — ringkasan tagihan, kamar, laporan aktif, pengumuman terbaru, dan aksi cepat.
+- **Navbar mini** — sidebar bisa dikecilkan (ikon saja) seperti Sneat; hover untuk sementara mengembangkannya. Posisi tersimpan otomatis.
+- **Properti** — CRUD properti dengan tipe: Kost, Kontrakan, Apartemen, Hotel.
+- **Kamar / Unit** — CRUD kamar: nomor, tipe, kapasitas, harga harian & bulanan, fasilitas, status (tersedia/perawatan). Status terisi dihitung otomatis.
+- **Penyewa** — data penghuni lengkap (identitas, kontak darurat), tanggal masuk/keluar, kamar yang ditempati (anti kamar ganda huni), akhiri sewa, buat tagihan cepat, dan pengelolaan akun login penyewa.
+- **Booking** — reservasi harian/mingguan/bulanan dengan cek ketersediaan kamar otomatis, kalkulasi total realtime, alur status: Menunggu → Terkonfirmasi → Check-in → Check-out / Dibatalkan.
+- **Tagihan** — tagihan otomatis dari sewa & booking, pencatatan pembayaran (Tunai/Transfer/QRIS/Kartu Debit), deteksi keterlambatan, tagihan manual.
+- **Pembayaran penyewa** — penyewa menandai tagihannya sendiri sebagai dibayar; admin melihat penanda “via penyewa” pada riwayat pembayaran.
+- **Laporan & Permintaan** — tiket dari penyewa dengan kategori, prioritas, status, dan tanggapan pengelola.
+- **Pengumuman** — broadcast ke semua properti atau properti tertentu, dengan opsi sematkan (pin).
+- **Analitik** — rekap pendapatan per periode, per metode, per properti; okupansi; ekspor CSV.
+- **Pengaturan / Akun** — profil, ganti password, cadangkan/pulihkan data (JSON, khusus admin), reset data demo (khusus admin), dan pengaturan tema.
+- **Mode gelap** — tombol switch terang/gelap di navbar landing, halaman login/daftar, topbar aplikasi, dan menu Pengaturan → Tampilan. Pilihan tersimpan di browser (`localStorage`) dan otomatis mengikuti preferensi sistem bila belum dipilih.
 
-## Web Client CRUD (API Client)
-
-Aplikasi terpisah untuk operasi CRUD yang seluruhnya memakai REST API `/api/v1` — tanpa render Blade dan tanpa build step (vanilla JS ES modules).
-
-- URL: `/client` (disajikan Laravel dari `public/client/`, same-origin sehingga tidak perlu CORS)
-- Login memakai `POST /auth/login`; token Sanctum disimpan di `localStorage` dan dikirim sebagai `Authorization: Bearer`.
-- Halaman: Dashboard, Properti, Kamar, Penyewa, Booking, Tagihan, Laporan, Pengumuman, dan **API Explorer**.
-- Setiap permintaan tercatat di drawer **log API** (metode, status, durasi, body request/response).
-- Tema terang/gelap, router berbasis hash (`#/bookings`), dan form validasi yang menampilkan detail error API.
-- Akun demo: `admin@kostantinopel.id` / `admin123`. Akun penyewa tidak dapat memakai client admin.
-
-Struktur:
+## 📁 Struktur Proyek
 
 ```
-public/client/
-  index.html             Shell SPA
-  assets/client.css      Design system terang/gelap
-  js/api.js              Klien fetch + sesi + log
-  js/ui.js               Ikon, format, tabel, modal, toast
-  js/app.js              Router, shell, login, log drawer
-  js/views/*.js          Satu modul per resource + explorer
+├── index.html              # Landing page
+├── login.html              # Halaman login
+├── register.html           # Halaman registrasi
+├── app.html                # Shell web aplikasi
+├── docs.html               # Dokumentasi API (Swagger UI)
+├── openapi/
+│   ├── openapi.json        # Spesifikasi OpenAPI 3.0.3 (sumber utama)
+│   └── openapi-spec.js     # Salinan tertanam (fallback file://)
+├── start.bat               # Pembuka cepat (Windows)
+└── assets/
+    ├── css/
+    │   ├── main.css        # Base, komponen, landing, auth
+    │   ├── app.css         # Layout dashboard & komponen app
+    │   └── docs.css        # Tampilan halaman dokumentasi API
+    ├── vendor/
+    │   └── swagger-ui/     # Swagger UI 5.35.0 (di-host lokal, tanpa CDN)
+    └── js/
+        ├── utils.js        # Helper (format, modal, toast, dsb.)
+        ├── theme.js        # Pengendali mode terang/gelap + switch
+        ├── db.js           # Lapisan data + logika bisnis
+        ├── auth.js         # Login/register/sesi/hash password
+        ├── app.js          # Router & shell aplikasi
+        └── views/          # Tampilan per modul
+            ├── dashboard.js          # Dashboard admin
+            ├── tenant-dashboard.js   # Ringkasan portal penyewa
+            ├── properties.js
+            ├── rooms.js
+            ├── tenants.js            # Penyewa + akun login penyewa
+            ├── bookings.js
+            ├── invoices.js
+            ├── my-room.js            # Kamar Saya (penyewa)
+            ├── payments.js           # Pembayaran penyewa
+            ├── identity.js           # Identitas penyewa
+            ├── requests.js           # Laporan & permintaan (admin/penyewa)
+            ├── announcements.js      # Pengumuman (admin/penyewa)
+            ├── reports.js
+            └── settings.js           # Pengaturan admin / Akun penyewa
 ```
 
-Rute Laravel `/client/{path?}` menyajikan berkas dari `public/client` dengan proteksi path traversal (diuji di `tests/Feature/WebClientTest.php`).
+## 🔌 Dokumentasi API (OpenAPI + Swagger UI)
 
----
+Spesifikasi REST API tersedia statis dan dapat dibaca offline:
 
-## REST API
+- **Halaman dokumentasi:** `docs.html` — Swagger UI dengan tema Sneat, mode gelap, pencarian endpoint, dan statistik jumlah path/operasi/skema. Aset Swagger UI di-host lokal di `assets/vendor/swagger-ui/` sehingga tidak butuh internet.
+- **Berkas spesifikasi:** `openapi/openapi.json` (OpenAPI **3.0.3**) — bisa diunduh dari halaman docs atau langsung diimpor ke Postman/Insomnia.
+- **Fallback `file://`:** bila dibuka tanpa server, browser memblokir `fetch()` berkas JSON; halaman otomatis memakai salinan tertanam `openapi/openapi-spec.js` dan menampilkan keterangan sumber data.
 
-- Base URL: `/api/v1` — membuka alamat ini mengembalikan informasi API (versi, tautan docs, health, login).
-- Slash ganda seperti `//api/v1/health` otomatis dialihkan ke `/api/v1/health` (HTTP 308).
-- Dokumentasi interaktif: `/docs`
-- Spesifikasi mentah: `/openapi.json` (OpenAPI 3.0.3, 57 path, 79 operasi)
+**Cara membuka:** jalankan `start.bat` (atau `powershell -ExecutionPolicy Bypass -File serve.ps1`), lalu buka <http://localhost:8765/docs.html>.
 
 ### Autentikasi
 
+Semua endpoint (kecuali login, register, dan health check) memakai bearer token:
+
 ```http
-POST /api/v1/auth/login
+POST /v1/auth/login
 Content-Type: application/json
 
 { "email": "admin@kostantinopel.id", "password": "admin123" }
 ```
 
-Response berisi `token`. Sertakan pada request berikutnya:
+Response berisi `data.token` yang dipakai sebagai header `Authorization: Bearer <token>` (berlaku 7 hari). Token di contoh ini adalah ilustrasi kontrak API — aplikasi demo tetap memakai sesi `localStorage`, bukan token.
 
-```http
-Authorization: Bearer <token>
-```
+### Konvensi response
 
-### Konvensi Response
+| Kondisi | Bentuk |
+|---|---|
+| Objek tunggal | `{ "data": { ... } }` |
+| Daftar | `{ "data": [ ... ], "meta": { "page", "perPage", "total", "totalPages" } }` |
+| Error | `{ "error": { "code", "message", "details": [ { "field", "message" } ] } }` |
 
-- Objek tunggal: `{ "data": { ... } }`
-- Daftar: `{ "data": [ ... ], "meta": { "page", "perPage", "total", "totalPages" } }`
-- Error: `{ "error": { "code", "message", "details": [{ "field", "message" }] } }`
-- Nominal uang berupa integer Rupiah; ID dikirim sebagai string; field memakai camelCase.
+Nominal uang berupa integer Rupiah, tanggal `YYYY-MM-DD`, waktu ISO-8601. Peran endpoint ditandai ekstensi `x-roles` (`admin`, `tenant`).
 
-### Query Daftar
+### Cakupan modul (79 operasi)
 
-`page` (default 1), `perPage` (1–100, default 20), `search`, `sort` (contoh `-createdAt` untuk menurun).
+| Tag | Endpoint utama |
+|---|---|
+| Autentikasi | `POST /auth/login`, `/auth/register`, `/auth/logout`, `/auth/change-password`, `GET /auth/me`, `PATCH /auth/profile` |
+| Dashboard | `GET /dashboard/stats`, `/dashboard/revenue`, `/dashboard/activity`, `/dashboard/occupancy`, `/dashboard/occupancy/by-property` |
+| Properti | `GET/POST /properties`, `GET/PATCH/DELETE /properties/{id}`, `/properties/{id}/rooms`, `/properties/{id}/summary` |
+| Kamar | `GET/POST /rooms`, `GET/PATCH/DELETE /rooms/{id}`, `/rooms/{id}/availability`, `/rooms/{id}/tenants` |
+| Penyewa | `GET/POST /tenants`, `GET/PATCH/DELETE /tenants/{id}`, `end-tenancy`, `account`, `account/password`, `invoices`, `requests`, `identity` |
+| Booking | `GET/POST /bookings`, `POST /bookings/quote`, `GET/PATCH/DELETE /bookings/{id}`, `PATCH /bookings/{id}/status` |
+| Tagihan | `GET/POST /invoices`, `GET /invoices/summary`, `GET/PATCH /invoices/{id}`, `POST /invoices/{id}/payment` |
+| Laporan & Permintaan | `GET/POST /requests`, `GET/PATCH/DELETE /requests/{id}`, `POST /requests/{id}/response` |
+| Pengumuman | `GET/POST /announcements`, `GET/PATCH/DELETE /announcements/{id}`, `PATCH /announcements/{id}/pin` |
+| Analitik | `GET /analytics/occupancy`, `/analytics/occupancy/by-property`, `/analytics/revenue`, `/analytics/revenue/export` (CSV) |
+| Portal Penyewa | `GET /portal/summary`, `/portal/room`, `/portal/invoices`, `/portal/requests`, `/portal/announcements`, `POST /portal/invoices/{id}/payment`, `/portal/requests`, `PATCH /portal/identity` |
+| Sistem | `GET /health`, `/system/info`, `/system/backup`, `POST /system/restore`, `/system/reset` |
 
-### Kode Error
+> **Catatan:** aplikasi demo tidak menjalankan server HTTP, sehingga tombol **Try it out** di Swagger UI dinonaktifkan. Spesifikasi ini adalah kontrak untuk backend sungguhan; server contoh didefinisikan pada `servers` (`https://api.kostantinopel.id/v1` dan `http://localhost:8765/api/v1`).
 
-| Status | Kode |
-| --- | --- |
-| 400 | `VALIDATION_ERROR` |
-| 401 | `UNAUTHORIZED` |
-| 403 | `FORBIDDEN` |
-| 404 | `NOT_FOUND` |
-| 409 | `CONFLICT` |
-| 500 | `SERVER_ERROR` |
 
----
+## ⚠️ Catatan Keamanan
 
-## Aturan Bisnis Utama
+Ini adalah aplikasi **front-end** untuk keperluan demonstrasi:
 
-- Status booking yang menempati kamar: `pending`, `confirmed`, `checkin`.
-- Status efektif kamar: `maintenance` lebih dulu, lalu terisi bila ada penyewa aktif atau booking yang tumpang tindih hari ini, selain itu `available`.
-- Tarif harian: `hari × price_daily`.
-- Tarif mingguan: `ceil(hari / 7) × price_daily × 7 × 0.9`.
-- Tarif bulanan: `ceil(hari / 30) × price_monthly`.
-- Status efektif tagihan: `paid`, atau `late` bila `due_date` sudah lewat.
-- Kode otomatis: `INV-0001`, `BK-0001`, `REQ-0001`.
-
----
-
-## Struktur Proyek
-
-```
-app/
-  Exceptions/            BusinessRuleException
-  Http/Controllers/Api/  Kontroler REST API
-  Http/Controllers/Web/  Kontroler panel web
-  Http/Resources/        Resource API (camelCase)
-  Models/                User, Property, Room, Tenant, Booking, Invoice,
-                         MaintenanceRequest, Announcement
-  Services/              Occupancy, Booking, Invoice, Tenant, Backup
-  Support/               Labels, Format, Codes
-database/
-  migrations/            Skema tabel
-  seeders/               DemoDataSeeder
-resources/views/
-  admin/                 Halaman panel admin
-  portal/                Halaman portal penyewa
-  auth/                  Login & daftar
-  layouts/ partials/ components/ errors/
-routes/
-  web.php                Rute panel, portal, landing, docs
-  api.php                Rute REST API /api/v1
-public/
-  assets/                CSS/JS tema, ui.css, ui.js, Swagger UI
-  client/                Web client CRUD terpisah (vanilla JS, tanpa build)
-  openapi/openapi.json   Kontrak API
-legacy/                  Aplikasi statis versi lama (arsip)
-tests/Feature/           Pengujian API, web, dan landing
-```
+- Password di-hash di browser (SHA-256 via Web Crypto API, dengan fallback) — **bukan** pengamanan sisi server.
+- Data hanya tersimpan di browser tempat Anda membuka aplikasi (localStorage) dan **hilang jika data browser dihapus**.
+- Untuk produksi, sebaiknya hubungkan ke backend/API sungguhan (struktur data di `db.js` sudah dipetakan agar mudah dipindahkan).
 
 ---
 
-## Pengujian
+© 2026 Kostantinopel · Dibuat dengan ❤️ untuk pengelola properti Indonesia.
 
-```bash
-php artisan test
-```
-
-Test menggunakan SQLite in-memory, menjalankan migrasi dan seeder demo, lalu memeriksa:
-
-- kontrak response API (envelope, validasi, 401/403/404/409),
-- perhitungan tarif booking harian/mingguan/bulanan,
-- akses peran admin vs penyewa,
-- render halaman landing, dokumentasi, dan seluruh halaman panel/portal.
-
----
-
-## Catatan
-
-- Aset frontend disajikan langsung dari `public/assets`; tidak ada build npm/Vite.
-- Backup dan restore memakai JSON yang dihasilkan `BackupService`.
-- Jangan gunakan kredensial demo di produksi. Setel `APP_ENV=production`, `APP_DEBUG=false`, dan `APP_KEY` yang baru sebelum deploy.
+## DEMO ACCOUNT
+Admin/pemilik: admin@kostantinopel.id · admin123
+Penyewa: siti@kostantinopel.id · siti123

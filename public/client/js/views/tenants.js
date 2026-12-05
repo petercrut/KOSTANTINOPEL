@@ -478,7 +478,14 @@ export default {
     });
 
     view.addEventListener('click', (event) => {
-      if (event.target.closest('[data-action="refresh"]')) load();
+      const button = event.target.closest('[data-action]');
+      if (!button || button.closest('[data-slot]')) return;
+
+      if (button.dataset.action === 'refresh') {
+        load();
+      } else if (button.dataset.action === 'create') {
+        openForm(ctx, null, state, load);
+      }
     });
 
     loadLookups().then(load);

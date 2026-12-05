@@ -359,7 +359,14 @@ export default {
     });
 
     view.addEventListener('click', (event) => {
-      if (event.target.closest('[data-action="refresh"]')) reloadAll();
+      const button = event.target.closest('[data-action]');
+      if (!button || button.closest('[data-slot]')) return;
+
+      if (button.dataset.action === 'refresh') {
+        reloadAll();
+      } else if (button.dataset.action === 'create') {
+        openForm(ctx, null, state, reloadAll);
+      }
     });
 
     function reloadAll() {
