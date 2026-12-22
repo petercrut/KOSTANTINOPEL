@@ -76,8 +76,8 @@ KOL.views.settings = (function () {
             '<p class="text-muted">Penyimpanan lokal: <strong>' + info.kb + ' KB</strong> · ' +
             'Dibuat ' + U.formatDateTime(info.seededAt) + '</p>' +
             '<div class="btn-row">' +
-              '<button class="btn btn-ghost" id="btn-export">⬇ Cadangkan (JSON)</button>' +
-              '<label class="btn btn-ghost" for="file-import">⬆ Pulihkan</label>' +
+              '<button class="btn btn-ghost" id="btn-export">Backup</button>' +
+              '<label class="btn btn-ghost" for="file-import">Restore</label>' +
               '<input type="file" id="file-import" accept="application/json" hidden>' +
             '</div>' +
             '<hr class="sep">' +

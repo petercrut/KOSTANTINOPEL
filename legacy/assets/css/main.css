@@ -74,6 +74,58 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.theme-anim * { transition: none !important; }
+.auth-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  opacity: .7;
+}
+
+.auth-back:hover { opacity: 1; }
+
+.auth-back svg {
+  width: 24px;
+  height: 24px;
+}
+
+.icon {
+  width: 30px;
+  height: 30px;
+  object-fit: contain; /* gambar tidak gepeng */
+}
+
+.icon-size1 {
+  width: 60px;
+  height: 60px;
+  object-fit: contain; /* gambar tidak gepeng */
+}
+
+.brand .logo-dark { display: none; }
+
+[data-theme="dark"] .brand .logo-light { display: none; }
+[data-theme="dark"] .brand .logo-dark  { display: block; }
+
+.auth-brand .logo-dark { display: none; }
+
+[data-theme="dark"] .auth-brand .logo-light { display: none; }
+[data-theme="dark"] .auth-brand .logo-dark  { display: block; }
+
+.sidebar-brand .logo-dark { display: none; }
+
+[data-theme="dark"] .sidebar-brand .logo-light { display: none; }
+[data-theme="dark"] .sidebar-brand .logo-dark  { display: block; }
+
 a { color: var(--primary); text-decoration: none; }
 img { max-width: 100%; }
 h1, h2, h3, h4 { line-height: 1.25; }

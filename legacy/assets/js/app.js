@@ -40,7 +40,7 @@ KOL.app = (function () {
       }
     },
     { key: 'properties', label: 'Properti', icon: 'building', roles: ['admin'], render: function (el) { KOL.views.properties.render(el); } },
-    { key: 'rooms', label: 'Kamar / Unit', icon: 'bed', roles: ['admin'], render: function (el) { KOL.views.rooms.render(el); } },
+    { key: 'rooms', label: 'Kamar', icon: 'bed', roles: ['admin'], render: function (el) { KOL.views.rooms.render(el); } },
     { key: 'tenants', label: 'Penyewa', icon: 'users', roles: ['admin'], render: function (el) { KOL.views.tenants.render(el); } },
     { key: 'bookings', label: 'Booking', icon: 'calendar', roles: ['admin'], render: function (el) { KOL.views.bookings.render(el); } },
     { key: 'invoices', label: 'Tagihan', icon: 'wallet', roles: ['admin'], render: function (el) { KOL.views.invoices.render(el); } },
@@ -49,7 +49,7 @@ KOL.app = (function () {
     { key: 'payments', label: 'Pembayaran', icon: 'wallet', roles: ['tenant'], render: function (el) { KOL.views.payments.render(el); } },
     { key: 'identity', label: 'Identitas', icon: 'idcard', roles: ['tenant'], render: function (el) { KOL.views.identity.render(el); } },
 
-    { key: 'requests', label: 'Laporan & Permintaan', icon: 'tool', roles: ['admin', 'tenant'], render: function (el, role) { KOL.views.requests.render(el, role); } },
+    { key: 'requests', label: 'Ticketing', icon: 'tool', roles: ['admin', 'tenant'], render: function (el, role) { KOL.views.requests.render(el, role); } },
     { key: 'announcements', label: 'Pengumuman', icon: 'megaphone', roles: ['admin', 'tenant'], render: function (el, role) { KOL.views.announcements.render(el, role); } },
 
     { key: 'reports', label: 'Analitik', icon: 'chart', roles: ['admin'], render: function (el) { KOL.views.reports.render(el); } },
