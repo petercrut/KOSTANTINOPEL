@@ -8,7 +8,7 @@
             <span class="brand-logo">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 11.5 12 6.5l5.5 5"/><path d="M8.5 10.5V18h7v-7.5"/></svg>
             </span>
-            <span>Kostantinopel</span>
+            <span>HUNIVARA</span>
         </div>
 
         <h1>Masuk ke Akun Anda</h1>
@@ -39,13 +39,13 @@
 
         <div class="auth-alt">Belum punya akun? <a href="{{ route('register') }}">Daftar gratis</a></div>
 
-        <div class="auth-demo">
-            <strong>Akun demo:</strong><br>
-            Admin/pemilik: admin@kostantinopel.id · admin123
-            <a href="#" data-fill-login data-email="admin@kostantinopel.id" data-password="admin123">Isi</a><br>
-            Penyewa: siti@kostantinopel.id · siti123
-            <a href="#" data-fill-login data-email="siti@kostantinopel.id" data-password="siti123">Isi</a>
-        </div>
+//        <div class="auth-demo">
+//            <strong>Akun demo:</strong><br>
+//            Admin/pemilik: admin@kostantinopel.id · admin123
+//            <a href="#" data-fill-login data-email="admin@kostantinopel.id" data-password="admin123">Isi</a><br>
+//            Penyewa: siti@kostantinopel.id · siti123
+//            <a href="#" data-fill-login data-email="siti@kostantinopel.id" data-password="siti123">Isi</a>
+//        </div>
 
         <div class="auth-alt mt-16">
             <a href="{{ route('home') }}">← Kembali ke beranda</a>

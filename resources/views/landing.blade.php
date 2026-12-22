@@ -34,7 +34,7 @@
         <div class="hero-inner">
             <span class="hero-badge">🏠 Solusi co-living modern untuk pemilik properti</span>
             <h1>Kelola <span class="grad">Kost, Kontrakan, Apartemen &amp; Hotel</span> dalam Satu Platform</h1>
-            <p>Kostantinopel membantu Anda mengelola properti, kamar, penyewa, booking, dan pembayaran secara terpusat — rapi, realtime, dan mudah digunakan dari mana saja.</p>
+            <p>HUNIVARA membantu Anda mengelola properti, kamar, penyewa, booking, dan pembayaran secara terpusat — rapi, realtime, dan mudah digunakan dari mana saja.</p>
             <div class="hero-cta">
                 <a class="btn btn-primary" href="{{ route('register') }}">Mulai Sekarang — Gratis</a>
                 <a class="btn btn-ghost-light" href="{{ route('login') }}">Masuk ke Panel</a>
